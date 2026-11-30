@@ -1,6 +1,6 @@
 # React order book component
 
-A crypto exchange order book for React and Tailwind: bids and asks with depth bars, price grouping, and the cumulative size and value up to any level you point at. MIT, TypeScript, no chart library.
+An order book for stock and FX exchanges and brokerage front ends, in React and Tailwind: bids and asks with depth bars, price grouping, and the cumulative size and value up to any level you point at. MIT, TypeScript, no chart library.
 
 ![React order book component](images/06-order-book.png)
 
@@ -33,11 +33,14 @@ import { OrderBook } from "@/components/ui/order-book"
 export default function Market() {
   return (
     <OrderBook
-      symbol="BTC-USD"
-      unit="BTC"
-      bids={[{ price: 67412.5, size: 0.84 }, { price: 67412, size: 1.2 }]}
-      asks={[{ price: 67413, size: 0.5 }, { price: 67413.5, size: 2.1 }]}
-      tick={0.5}
+      symbol="NVDA"
+      unit="shares"
+      bids={[{ price: 182.44, size: 1330 }, { price: 182.43, size: 1770 }]}
+      asks={[{ price: 182.46, size: 1388 }, { price: 182.48, size: 128 }]}
+      tick={0.01}
+      groupings={[0.01, 0.05, 0.1]}
+      priceDp={2}
+      sizeDp={0}
       feed={false}
     />
   )
@@ -48,7 +51,7 @@ Props: symbol, unit, bids, asks (arrays of { price, size }), tick, groupings, ro
 
 ## Related components
 
-It is part of [ssych ui](https://ssych.com/library), free MIT components for trading, crypto and finance screens: depth-chart, trade-tape, order-ticket, leverage-ticket, positions-table. See them together at https://ssych.com/library/s/perps-dex.
+It is part of [ssych ui](https://ssych.com/library), free MIT components for trading and finance screens: depth-chart, trade-tape, order-ticket, positions-table, fills-blotter. See them together at https://ssych.com/library/s/order-book.
 
 ## License
 

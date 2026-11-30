@@ -92,13 +92,13 @@ export interface OrderBookProps {
   className?: string
 }
 
-const TICK = 0.5
-/** 67,412.5 counted in half-dollar ticks */
-const MID_TICKS = 134825
+const TICK = 0.01
+/** 182.45 counted in one cent ticks */
+const MID_TICKS = 18245
 
 /** A seeded book: 48 levels a side, one tick off the mid, with gaps and a few walls. */
 const DEFAULT_BOOK: { bids: OrderBookLevel[]; asks: OrderBookLevel[] } = (() => {
-  let seed = 67412
+  let seed = 18245
   const rnd = () => {
     seed = (seed * 16807) % 2147483647
     return seed / 2147483647
@@ -108,7 +108,7 @@ const DEFAULT_BOOK: { bids: OrderBookLevel[]; asks: OrderBookLevel[] } = (() => 
     let t = MID_TICKS + dir
     for (let i = 0; i < 48; i++) {
       const wall = rnd() < 0.1 ? 3.2 : 1
-      out.push({ price: t * TICK, size: Math.round((0.06 + rnd() * 1.4 * (1 + i / 24)) * wall * 1000) / 1000 })
+      out.push({ price: t * TICK, size: Math.round((60 + rnd() * 1400 * (1 + i / 24)) * wall) })
       t += dir * (1 + Math.floor(rnd() * 3))
     }
     return out
@@ -116,7 +116,7 @@ const DEFAULT_BOOK: { bids: OrderBookLevel[]; asks: OrderBookLevel[] } = (() => 
   return { bids: side(-1), asks: side(1) }
 })()
 
-const DEFAULT_GROUPINGS = [0.5, 1, 5, 10]
+const DEFAULT_GROUPINGS = [0.01, 0.05, 0.1, 0.5]
 
 type Side = "bid" | "ask"
 type Row = { price: number; size: number; total: number; money: number }
@@ -189,7 +189,7 @@ function stepSide(levels: OrderBookLevel[], side: Side, tick: number, rnd: () =>
       /* a new level in the gap behind level i-1, when there is one */
       const dir = side === "bid" ? -1 : 1
       const p = sorted[i - 1].price + dir * tick
-      if (Math.abs(p - sorted[i].price) > tick / 2) sorted.splice(i, 0, { price: p, size: Math.round((0.08 + rnd() * 0.9) * 1000) / 1000 })
+      if (Math.abs(p - sorted[i].price) > tick / 2) sorted.splice(i, 0, { price: p, size: Math.round(sorted[i - 1].size * (0.1 + rnd() * 0.8) * 1000) / 1000 })
     }
   }
   return sorted
@@ -288,15 +288,15 @@ const Level = memo(function Level({
  * While the book is pointed at, a demo feed moves it.
  */
 export function OrderBook({
-  symbol = "BTC-USD",
-  unit = "BTC",
+  symbol = "NVDA",
+  unit = "shares",
   bids = DEFAULT_BOOK.bids,
   asks = DEFAULT_BOOK.asks,
   tick = TICK,
   groupings = DEFAULT_GROUPINGS,
   rows = 6,
-  priceDp = 1,
-  sizeDp = 3,
+  priceDp = 2,
+  sizeDp = 0,
   feed = true,
   className,
 }: OrderBookProps) {
